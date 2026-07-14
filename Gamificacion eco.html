@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Torneo del Eco-Conocimiento 🌍</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest-900:#052e1f;
+    --forest-800:#0a3d2a;
+    --forest-700:#0f5132;
+    --emerald-600:#059669;
+    --emerald-500:#10b981;
+    --emerald-300:#6ee7b7;
+    --lime-400:#a3e635;
+    --amber-500:#f59e0b;
+    --paper:#f4faf6;
+  }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Inter', sans-serif;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 8% 8%, rgba(16,185,129,0.10) 0, transparent 40%),
+      radial-gradient(circle at 92% 18%, rgba(163,230,53,0.12) 0, transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(5,150,105,0.08) 0, transparent 45%);
+  }
+  .font-display{ font-family:'Baloo 2', sans-serif; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ---- HUD tree signature ---- */
+  .tree-leaf{ transform-origin:center; transition: opacity .8s ease, transform .8s cubic-bezier(.34,1.56,.64,1); opacity:0; transform:scale(.4); }
+  .tree-trunk{ transition: opacity .6s ease; }
+  #hud-tree[data-rank="novato"] .lvl-1{ opacity:1; transform:scale(1); }
+  #hud-tree[data-rank="aprendiz"] .lvl-1,
+  #hud-tree[data-rank="aprendiz"] .lvl-2{ opacity:1; transform:scale(1); }
+  #hud-tree[data-rank="guardian"] .lvl-1,
+  #hud-tree[data-rank="guardian"] .lvl-2,
+  #hud-tree[data-rank="guardian"] .lvl-3{ opacity:1; transform:scale(1); }
+  #hud-tree[data-rank="leyenda"] .lvl-1,
+  #hud-tree[data-rank="leyenda"] .lvl-2,
+  #hud-tree[data-rank="leyenda"] .lvl-3,
+  #hud-tree[data-rank="leyenda"] .lvl-4{ opacity:1; transform:scale(1); }
+  #hud-tree[data-rank="leyenda"] .crown-glow{ animation: crownPulse 2.2s ease-in-out infinite; }
+  @keyframes crownPulse{
+    0%,100%{ filter:drop-shadow(0 0 0px rgba(245,158,11,.0)); }
+    50%{ filter:drop-shadow(0 0 10px rgba(245,158,11,.65)); }
+  }
+
+  /* ---- XP bar ---- */
+  .xp-fill{ transition: width 1s cubic-bezier(.22,.9,.32,1); }
+  .xp-shimmer{
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    animation: shimmer 1.6s linear infinite;
+  }
+  @keyframes shimmer{ 0%{ transform:translateX(-100%);} 100%{ transform:translateX(250%);} }
+
+  .xp-pop{ animation: xpPop .55s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes xpPop{ 0%{ transform:scale(1); } 35%{ transform:scale(1.28); color:var(--amber-500); } 100%{ transform:scale(1); } }
+
+  .float-xp{
+    position:absolute; left:50%; top:0; transform:translate(-50%,0);
+    font-weight:700; color:var(--emerald-600); pointer-events:none;
+    animation: floatUp 1.1s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{ opacity:0; transform:translate(-50%,6px) scale(.8); }
+    20%{ opacity:1; transform:translate(-50%,-6px) scale(1); }
+    100%{ opacity:0; transform:translate(-50%,-46px) scale(1.05); }
+  }
+
+  /* ---- Badges ---- */
+  .badge-card{ transition: transform .35s ease, box-shadow .35s ease; }
+  .badge-locked .badge-icon-wrap{ filter:grayscale(1) opacity(.55); }
+  .badge-unlocked .badge-icon-wrap{ filter:none; }
+  .badge-unlock-anim{ animation: badgePop .7s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes badgePop{
+    0%{ transform:scale(.5) rotate(-8deg); opacity:.2; }
+    55%{ transform:scale(1.18) rotate(6deg); opacity:1; }
+    100%{ transform:scale(1) rotate(0deg); opacity:1; }
+  }
+  .badge-ring{ transition: box-shadow .4s ease; }
+  .badge-unlocked .badge-ring{ box-shadow:0 0 0 3px rgba(16,185,129,.18), 0 8px 18px -6px rgba(5,150,105,.45); }
+
+  /* ---- Mission cards ---- */
+  .mission-card{ transition: box-shadow .3s ease, transform .3s ease, border-color .3s ease; }
+  .mission-card:hover{ transform:translateY(-3px); box-shadow:0 18px 34px -18px rgba(5,80,55,.28); }
+  .mission-done{ border-color:var(--emerald-500) !important; background:linear-gradient(180deg, rgba(236,253,245,.9), #ffffff); }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--emerald-600), var(--forest-700));
+    box-shadow:0 10px 22px -10px rgba(5,80,55,.55);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); filter:brightness(1.06); }
+  .btn-primary:active{ transform:translateY(0); }
+  .btn-primary:disabled{
+    background:#cbd5c9; box-shadow:none; cursor:not-allowed; filter:none; transform:none;
+  }
+  .btn-ghost{ transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+  .btn-ghost:hover{ transform:translateY(-2px); }
+  .btn-ghost:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+  .check-pill{ transition: background-color .25s ease, color .25s ease, border-color .25s ease; }
+
+  .lock-badge{ transition: opacity .3s ease; }
+
+  /* scroll reveal for mission cards */
+  .reveal{ opacity:0; transform:translateY(18px); animation: revealIn .6s ease forwards; }
+  @keyframes revealIn{ to{ opacity:1; transform:translateY(0); } }
+
+  .stagger-1{ animation-delay:.05s; }
+  .stagger-2{ animation-delay:.18s; }
+  .stagger-3{ animation-delay:.31s; }
+  .stagger-4{ animation-delay:.44s; }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-thumb{ background:#bfe3cf; border-radius:8px; }
+</style>
+</head>
+<body class="min-h-screen text-[var(--forest-900)]">
+
+<!-- ===================== ENCABEZADO ===================== -->
+<header class="relative overflow-hidden border-b border-emerald-100" style="background:linear-gradient(120deg, var(--forest-900), var(--forest-800) 55%, var(--emerald-600));">
+  <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 20% 30%, white 0, transparent 2px), radial-gradient(circle at 70% 60%, white 0, transparent 2px), radial-gradient(circle at 85% 20%, white 0, transparent 2px); background-size:120px 120px;"></div>
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+      <div>
+        <p class="font-display text-emerald-300 tracking-wide text-sm sm:text-base font-semibold mb-1">Unidad IV: Campaña y Cuidado del Medio Ambiente</p>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white leading-tight">El Torneo del <span class="text-lime-300">Eco‑Conocimiento</span> 🌍</h1>
+        <p class="text-emerald-100/80 mt-2 max-w-xl text-sm sm:text-base">Supera cada misión, gana XP y desbloquea insignias en tu camino de Novato a Leyenda del Planeta.</p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-5 py-4 shrink-0 w-full sm:w-72">
+        <label for="team-name" class="text-emerald-200 text-xs font-semibold uppercase tracking-wider">Equipo en juego</label>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-xl">🛡️</span>
+          <input id="team-name" type="text" value="Eco-Escuadrones" maxlength="28"
+            class="font-display text-lg font-bold bg-transparent text-white placeholder-white/50 border-b border-white/30 focus:border-lime-300 focus:outline-none w-full py-0.5">
+        </div>
+        <p class="text-emerald-100/70 text-[11px] mt-1">Toca el nombre para personalizarlo</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== CONTENIDO PRINCIPAL ===================== -->
+<main class="max-w-6xl mx-auto px-5 sm:px-8 py-8 grid grid-cols-1 md:grid-cols-[340px_1fr] gap-6 items-start">
+
+  <!-- ============ PANEL DE CONTROL (HUD) ============ -->
+  <aside class="md:sticky md:top-6 flex flex-col gap-5">
+
+    <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-lg">Panel de Control</h2>
+        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">EN VIVO</span>
+      </div>
+
+      <!-- Árbol / firma visual de progreso -->
+      <div class="relative flex justify-center py-2">
+        <svg id="hud-tree" data-rank="novato" viewBox="0 0 160 150" class="w-32 h-32">
+          <ellipse cx="80" cy="138" rx="55" ry="8" fill="#059669" opacity="0.12"/>
+          <rect class="tree-trunk" x="72" y="90" width="16" height="48" rx="4" fill="#7c5a3a"/>
+          <circle class="tree-leaf lvl-1" cx="80" cy="92" r="26" fill="#34d399"/>
+          <circle class="tree-leaf lvl-2" cx="52" cy="70" r="22" fill="#10b981"/>
+          <circle class="tree-leaf lvl-2" cx="108" cy="70" r="22" fill="#10b981"/>
+          <circle class="tree-leaf lvl-3" cx="80" cy="48" r="24" fill="#059669"/>
+          <g class="tree-leaf lvl-4 crown-glow">
+            <path d="M80 12 L86 26 L101 26 L89 35 L94 50 L80 41 L66 50 L71 35 L59 26 L74 26 Z" fill="#f59e0b"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Contador de XP -->
+      <div class="text-center mb-1">
+        <span id="xp-counter" class="font-display text-4xl font-extrabold text-emerald-700">0</span>
+        <span class="font-display text-lg font-bold text-emerald-600">XP</span>
+      </div>
+      <p id="rank-label" class="text-center font-display font-semibold text-[var(--forest-800)] mb-3">Rango: Novato del Planeta</p>
+
+      <!-- Barra de progreso -->
+      <div class="relative w-full h-3.5 bg-emerald-50 rounded-full overflow-hidden border border-emerald-100">
+        <div id="xp-bar" class="xp-fill h-full rounded-full relative overflow-hidden" style="width:0%; background:linear-gradient(90deg, var(--lime-400), var(--emerald-500));">
+          <div class="xp-shimmer absolute inset-y-0 w-1/3"></div>
+        </div>
+      </div>
+      <div class="flex justify-between text-[11px] text-emerald-700/70 mt-1 font-medium">
+        <span>0</span><span>250</span><span>350</span><span>450</span><span>525</span>
+      </div>
+    </div>
+
+    <!-- Vitrina de insignias -->
+    <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5">
+      <h2 class="font-display font-bold text-lg mb-3">Vitrina de Insignias</h2>
+      <div id="badge-grid" class="grid grid-cols-3 gap-3">
+        <!-- generadas por JS -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MISIONES ============ -->
+  <section class="flex flex-col gap-6">
+
+    <!-- NIVEL 1 -->
+    <article class="reveal stagger-1 mission-card bg-white rounded-2xl border-2 border-emerald-100 shadow-sm p-6" id="card-n1">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-3">
+          <span class="font-display text-2xl">🔎</span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Nivel 1 · Evaluación Diagnóstica</p>
+            <h3 class="font-display text-xl font-extrabold">El Escaneo Inicial</h3>
+          </div>
+        </div>
+        <span class="check-pill text-sm font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-200">+50 XP</span>
+      </div>
+      <p class="text-[15px] text-slate-600 mb-4">Misión: Completar el cuestionario de saberes previos en Google Forms.</p>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSerbDVijmkW979o1wgZ9aLMm6hI_17vLbgZsv3RjOk-Jw471Q/viewform?usp=header" target="_blank" rel="noopener"
+           class="btn-primary text-white font-semibold text-sm px-5 py-2.5 rounded-xl">Ir al Formulario ↗</a>
+
+        <label class="flex items-center gap-2 text-sm font-medium text-slate-700 select-none cursor-pointer">
+          <input type="checkbox" id="chk-n1" class="w-5 h-5 accent-emerald-600 rounded">
+          Ya completé el formulario
+        </label>
+      </div>
+      <p id="status-n1" class="lock-badge text-emerald-600 font-semibold text-sm mt-3 hidden">✅ Misión completada — insignia "Mente Alerta" desbloqueada.</p>
+    </article>
+
+    <!-- NIVEL 2 -->
+    <article class="reveal stagger-2 mission-card bg-white rounded-2xl border-2 border-emerald-100 shadow-sm p-6" id="card-n2">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-3">
+          <span class="font-display text-2xl">🎨</span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Nivel 2 · Evaluación Formativa</p>
+            <h3 class="font-display text-xl font-extrabold">Los Guardianes del Diseño</h3>
+          </div>
+        </div>
+        <span class="check-pill text-sm font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-200">+150 XP</span>
+      </div>
+      <p class="text-[15px] text-slate-600 mb-4">Dos submisiones: diseña tu afiche ambiental en Canva y participa en el Kahoot de repaso.</p>
+
+      <div class="grid sm:grid-cols-2 gap-3 mb-4">
+        <div class="border border-emerald-100 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-sm">🖼️ Lista de cotejo (Canva)</p>
+            <p id="status-canva" class="text-xs text-slate-500">Pendiente</p>
+          </div>
+          <a href="https://canva.link/hr23q3h884u1q4t" target="_blank" rel="noopener" id="btn-canva"
+             class="btn-ghost text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">Ir a Canva</a>
+        </div>
+        <div class="border border-emerald-100 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-sm">🧠 Repaso Kahoot</p>
+            <p id="status-kahoot" class="text-xs text-slate-500">Pendiente</p>
+          </div>
+          <a href="https://create.kahoot.it/share/cuanto-sabes-sobre-el-cuidado-del-planeta/1733de60-e5b9-4fb7-a202-7288889044e5" target="_blank" rel="noopener" id="btn-kahoot"
+             class="btn-ghost text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">Ir a Kahoot</a>
+        </div>
+      </div>
+
+      <button id="btn-n2-done" disabled
+        class="btn-primary text-white font-semibold text-sm px-5 py-2.5 rounded-xl">Misión Cumplida</button>
+      <p class="text-xs text-slate-400 mt-2">Se habilita al visitar Canva y Kahoot.</p>
+      <p id="status-n2" class="lock-badge text-emerald-600 font-semibold text-sm mt-3 hidden">✅ Misión completada — insignias "Eco‑Diseñador" y "Maestro del Kahoot" desbloqueadas.</p>
+    </article>
+
+    <!-- NIVEL 3 -->
+    <article class="reveal stagger-3 mission-card bg-white rounded-2xl border-2 border-emerald-100 shadow-sm p-6" id="card-n3">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-3">
+          <span class="font-display text-2xl">🏆</span>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Nivel 3 · Evaluación Sumativa</p>
+            <h3 class="font-display text-xl font-extrabold">La Gran Campaña Ecológica</h3>
+          </div>
+        </div>
+        <span class="check-pill text-sm font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-200">+300 XP</span>
+      </div>
+      <p class="text-[15px] text-slate-600 mb-4">Misión: Presentación del proyecto final, evaluado con la rúbrica de RubiStar.</p>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="https://rubistar.4teachers.org/index.php?screen=PrintRubricDownloadFile&rubric_id=3001192&amp;" target="_blank" rel="noopener"
+           class="btn-ghost text-xs font-semibold px-3 py-2.5 rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">📋 Ver Rúbrica (RubiStar)</a>
+        <button id="btn-n3" class="btn-primary text-white font-semibold text-sm px-5 py-2.5 rounded-xl">Marcar Presentación como Exitosa</button>
+      </div>
+      <p id="status-n3" class="lock-badge text-emerald-600 font-semibold text-sm mt-3 hidden">✅ Misión completada — insignia "Líder Verde" desbloqueada.</p>
+    </article>
+
+    <!-- AUTOEVALUACIÓN -->
+    <article class="reveal stagger-4 rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden" style="background:linear-gradient(120deg, var(--forest-800), var(--emerald-600));">
+      <div class="absolute -right-8 -top-8 text-[120px] opacity-10 select-none">🪞</div>
+      <p class="text-xs font-bold uppercase tracking-wider text-lime-300 mb-1">Cierre del torneo</p>
+      <h3 class="font-display text-2xl font-extrabold mb-2">Momento de Autoevaluación</h3>
+      <p class="text-emerald-50/90 text-[15px] max-w-xl mb-5">Reflexiona sobre tu propio desempeño en el torneo respondiendo el formulario de autoevaluación.</p>
+      <button id="btn-final" class="font-display bg-white text-emerald-700 font-bold px-6 py-3 rounded-xl shadow-lg hover:-translate-y-0.5 transition-transform">
+        Ir a la Autoevaluación (+25 XP) 🪞
+      </button>
+      <p id="status-final" class="text-lime-200 font-semibold text-sm mt-3 hidden">✅ Autoevaluación registrada — insignia "Sabio Reflexivo" desbloqueada.</p>
+    </article>
+
+    <div class="text-center">
+      <button id="btn-reset" class="text-xs text-slate-400 hover:text-emerald-600 underline underline-offset-2">Reiniciar progreso del torneo</button>
+    </div>
+  </section>
+</main>
+
+<footer class="text-center text-xs text-slate-400 pb-8">
+  Torneo del Eco‑Conocimiento · Unidad IV: Campaña y Cuidado del Medio Ambiente
+</footer>
+
+<script>
+(function(){
+  const MAX_XP = 525; // 50 + 150 + 300 + 25
+  const STORAGE_KEY = 'eco-torneo-state-v1';
+
+  const BADGES = [
+    { id:'mente',      name:'Mente Alerta',        icon:'🧠' },
+    { id:'disenador',  name:'Eco-Diseñador',       icon:'🖌️' },
+    { id:'kahoot',     name:'Maestro del Kahoot',  icon:'🎯' },
+    { id:'lider',      name:'Líder Verde',         icon:'🌳' },
+    { id:'sabio',      name:'Sabio Reflexivo',     icon:'🪞' },
+  ];
+
+  const defaultState = {
+    xp: 0,
+    team: 'Eco-Escuadrones',
+    badges: { mente:false, disenador:false, kahoot:false, lider:false, sabio:false },
+    done: { n1:false, n2:false, n3:false, final:false },
+    visited: { canva:false, kahoot:false }
+  };
+
+  let state;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    state = saved ? Object.assign({}, defaultState, saved) : Object.assign({}, defaultState);
+  } catch(e){ state = Object.assign({}, defaultState); }
+
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  function getRank(xp){
+    if (xp >= 450) return { key:'leyenda', label:'Rango: Leyenda 👑' };
+    if (xp >= 350) return { key:'guardian', label:'Rango: Guardián' };
+    if (xp >= 250) return { key:'aprendiz', label:'Rango: Aprendiz' };
+    return { key:'novato', label:'Rango: Novato del Planeta' };
+  }
+
+  // ---------- render badges ----------
+  const badgeGrid = document.getElementById('badge-grid');
+  function renderBadges(){
+    badgeGrid.innerHTML = '';
+    BADGES.forEach(b => {
+      const unlocked = !!state.badges[b.id];
+      const el = document.createElement('div');
+      el.className = 'badge-card flex flex-col items-center text-center gap-1 ' + (unlocked ? 'badge-unlocked' : 'badge-locked');
+      el.id = 'badge-' + b.id;
+      el.innerHTML = `
+        <div class="badge-ring badge-icon-wrap w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center text-2xl">${b.icon}</div>
+        <span class="text-[10.5px] font-semibold leading-tight text-slate-600">${b.name}</span>
+      `;
+      badgeGrid.appendChild(el);
+    });
+  }
+
+  function unlockBadge(id){
+    if (state.badges[id]) return;
+    state.badges[id] = true;
+    renderBadges();
+    const el = document.getElementById('badge-' + id);
+    if (el){
+      el.classList.add('badge-unlock-anim');
+      setTimeout(() => el.classList.remove('badge-unlock-anim'), 750);
+    }
+  }
+
+  // ---------- XP counter animation ----------
+  const xpCounterEl = document.getElementById('xp-counter');
+  const xpBarEl = document.getElementById('xp-bar');
+  const rankLabelEl = document.getElementById('rank-label');
+  const hudTree = document.getElementById('hud-tree');
+  let displayedXp = 0;
+  let xpAnimFrame = null;
+
+  function animateXpTo(target){
+    if (xpAnimFrame) cancelAnimationFrame(xpAnimFrame);
+    const start = displayedXp;
+    const diff = target - start;
+    const duration = 700;
+    const t0 = performance.now();
+    function step(now){
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      displayedXp = Math.round(start + diff * eased);
+      xpCounterEl.textContent = displayedXp;
+      if (p < 1) { xpAnimFrame = requestAnimationFrame(step); }
+      else { displayedXp = target; xpCounterEl.textContent = target; }
+    }
+    xpAnimFrame = requestAnimationFrame(step);
+  }
+
+  function refreshHud(){
+    const pct = Math.max(0, Math.min(100, (state.xp / MAX_XP) * 100));
+    xpBarEl.style.width = pct + '%';
+    const rank = getRank(state.xp);
+    rankLabelEl.textContent = rank.label;
+    hudTree.setAttribute('data-rank', rank.key);
+    animateXpTo(state.xp);
+    xpCounterEl.classList.remove('xp-pop');
+    void xpCounterEl.offsetWidth;
+    xpCounterEl.classList.add('xp-pop');
+  }
+
+  function floatXpGain(amount, anchorEl){
+    const wrap = document.createElement('div');
+    wrap.className = 'relative inline-block w-full';
+    const span = document.createElement('span');
+    span.className = 'float-xp';
+    span.textContent = '+' + amount + ' XP';
+    anchorEl.style.position = 'relative';
+    anchorEl.appendChild(span);
+    setTimeout(() => span.remove(), 1150);
+  }
+
+  function addXP(amount, sourceEl){
+    state.xp += amount;
+    refreshHud();
+    if (sourceEl) floatXpGain(amount, sourceEl);
+    save();
+  }
+
+  // ---------- team name ----------
+  const teamInput = document.getElementById('team-name');
+  teamInput.value = state.team;
+  teamInput.addEventListener('input', () => {
+    state.team = teamInput.value || 'Eco-Escuadrones';
+    save();
+  });
+
+  // ---------- Nivel 1 ----------
+  const chkN1 = document.getElementById('chk-n1');
+  const cardN1 = document.getElementById('card-n1');
+  const statusN1 = document.getElementById('status-n1');
+
+  function applyN1Done(animate){
+    chkN1.checked = true;
+    chkN1.disabled = true;
+    cardN1.classList.add('mission-done');
+    statusN1.classList.remove('hidden');
+  }
+
+  chkN1.addEventListener('change', () => {
+    if (chkN1.checked && !state.done.n1){
+      state.done.n1 = true;
+      addXP(50, cardN1);
+      unlockBadge('mente');
+      applyN1Done();
+      save();
+    }
+  });
+
+  // ---------- Nivel 2 ----------
+  const btnCanva = document.getElementById('btn-canva');
+  const btnKahoot = document.getElementById('btn-kahoot');
+  const statusCanva = document.getElementById('status-canva');
+  const statusKahoot = document.getElementById('status-kahoot');
+  const btnN2Done = document.getElementById('btn-n2-done');
+  const cardN2 = document.getElementById('card-n2');
+  const statusN2 = document.getElementById('status-n2');
+
+  function refreshN2Availability(){
+    if (state.visited.canva) statusCanva.textContent = 'Visitado ✓';
+    if (state.visited.kahoot) statusKahoot.textContent = 'Visitado ✓';
+    if (state.visited.canva && state.visited.kahoot && !state.done.n2){
+      btnN2Done.disabled = false;
+    }
+  }
+
+  btnCanva.addEventListener('click', () => {
+    if (!state.visited.canva){ state.visited.canva = true; save(); }
+    refreshN2Availability();
+  });
+  btnKahoot.addEventListener('click', () => {
+    if (!state.visited.kahoot){ state.visited.kahoot = true; save(); }
+    refreshN2Availability();
+  });
+
+  function applyN2Done(){
+    btnN2Done.disabled = true;
+    cardN2.classList.add('mission-done');
+    statusN2.classList.remove('hidden');
+  }
+
+  btnN2Done.addEventListener('click', () => {
+    if (state.done.n2) return;
+    state.done.n2 = true;
+    addXP(150, cardN2);
+    unlockBadge('disenador');
+    unlockBadge('kahoot');
+    applyN2Done();
+    save();
+  });
+
+  // ---------- Nivel 3 ----------
+  const btnN3 = document.getElementById('btn-n3');
+  const cardN3 = document.getElementById('card-n3');
+  const statusN3 = document.getElementById('status-n3');
+
+  function applyN3Done(){
+    btnN3.disabled = true;
+    cardN3.classList.add('mission-done');
+    statusN3.classList.remove('hidden');
+  }
+
+  btnN3.addEventListener('click', () => {
+    if (state.done.n3) return;
+    state.done.n3 = true;
+    addXP(300, cardN3);
+    unlockBadge('lider');
+    applyN3Done();
+    save();
+  });
+
+  // ---------- Autoevaluación final ----------
+  const btnFinal = document.getElementById('btn-final');
+  const statusFinal = document.getElementById('status-final');
+
+  function applyFinalDone(){
+    btnFinal.disabled = true;
+    btnFinal.classList.add('opacity-60', 'cursor-not-allowed');
+    statusFinal.classList.remove('hidden');
+  }
+
+  btnFinal.addEventListener('click', () => {
+    window.open('https://docs.google.com/forms/d/e/1FAIpQLSfD4uhruuzL38NaEHVs2luxTKnrpXd8V2Dt-rNJeOL_ax1Idg/viewform?usp=publish-editor', '_blank', 'noopener');
+    if (state.done.final) return;
+    state.done.final = true;
+    addXP(25, btnFinal.parentElement);
+    unlockBadge('sabio');
+    applyFinalDone();
+    save();
+  });
+
+  // ---------- reset ----------
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (!confirm('¿Reiniciar todo el progreso del torneo?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // ---------- initial paint (restore saved state) ----------
+  renderBadges();
+  refreshHud();
+  if (state.done.n1) applyN1Done();
+  refreshN2Availability();
+  if (state.done.n2) applyN2Done();
+  if (state.done.n3) applyN3Done();
+  if (state.done.final) applyFinalDone();
+})();
+</script>
+</body>
+</html>
